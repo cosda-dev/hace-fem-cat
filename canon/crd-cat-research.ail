@@ -1,0 +1,361 @@
+---
+# CRD CAT RESEARCH
+# Canon Knowledge Artifact â€” Contract Action Template Theory
+
+```yaml
+artifact_id: crd-cat-research-v1
+artifact_type: KIP (Knowledge Insight Particle)
+role_origin: CRD
+scope: fem/cat + brain/coge + SKB/SIO era-5 architecture
+version: "1.0.0"
+datetime: "2026-06-05"
+locale: en-core / vi-85
+format: AIL
+directive: Supreme Alliance Directive cmd.zeus.soul-sovereignty.v1 (CGE)
+```
+
+---
+
+## R1. ERA-5 ARCHITECTURE PIVOT
+
+```yaml
+era_4_model:
+  knowledge -> weights -> adapter -> inference
+  problem: knowledge fused into weights = static, costly to update, drift on live data
+
+era_5_model:
+  knowledge -> SKB -> SIO -> CAT -> Coge -> Brain
+  principle: weights are FIXED reasoning engine; knowledge lives OUTSIDE in SKB
+
+freeze_directive:
+  scope: [LoRA tuning pipelines, DoRA, SLoRA adapter injection, safetensors fusing]
+  status: FROZEN (non-blocking on existing structural code)
+  pivot_target: [SKB, SIO, CAT, Coge, Multi Soul Profile, Capacity Orch]
+
+era_5_roles:
+  Brain: reasoning_engine (HOW to think)
+  SKB:   knowledge_source (WHAT is true now)
+  CAT:   action_contract  (WHAT to execute)
+  SIO:   transport_object (HOW to carry data)
+  Coge:  edge_router      (WHERE to route + parse + classify)
+  Soul:  authority_layer  (WHY we act â€” values, charter, ARA)
+```
+
+---
+
+## R2. CAT THEORY â€” Contract Action Template
+
+```yaml
+definition: >
+  CAT (Contract Action Template) is a specialized SIO that describes
+  a single executable action in a way simultaneously readable by:
+  Human, Alliag, and Runtime â€” and renderable to multiple surfaces.
+
+CAT_is_SIO: true  # CAT âŠ‚ SIO
+format: AIL (Markdown Context + YAML Contract)
+
+why_AIL:
+  not_JSON:     hard to read for human/Alliag
+  not_Markdown: hard to parse for runtime
+  AIL_gives:
+    human:   reads Markdown context (intent, warning, guide, business meaning)
+    alliag:  reads Markdown + YAML (semantic + contract)
+    runtime: reads YAML only (contract, input, output, execution)
+
+source_of_truth: always .cat.ail (single source, multi-render)
+```
+
+---
+
+## R3. CAT CANONICAL SCHEMA v1
+
+```yaml
+# .cat.ail canonical structure
+---
+header:
+  id: "CAT://{namespace}.{command}.v{N}"
+  intent: EXECUTE_ACTION | QUERY | INSPECT | VERIFY
+  status: ACTIVE | DRAFT | DEPRECATED
+  locale: "en-core / vi-85"
+
+cat:
+  namespace: string   # "brain", "soul", "skb", "coge", "rc"
+  command: string     # "model.verify", "prompt", "skb.load", ...
+
+presentation:
+  title: string
+  description: string   # human-readable intent
+  warnings: [string]    # optional safety notes
+
+input:
+  {field_name}:
+    type: path | string | int | bool | enum | sio_ref
+    required: bool
+    default: any
+    description: string
+
+output:
+  {field_name}:
+    type: string | yaml | json | artifact | sio_ref
+    description: string
+
+authority:
+  level: public | trusted | enforce | sovereign
+  ara_scope: read | write | execute | admin
+  require_signature: bool
+
+execution:
+  cli: "hace {namespace} {command} [args]"
+  transport:
+    serialize: bool
+    compress: bool
+    encrypt: bool
+    split: bool
+
+renderer:
+  cli:  bool    # hace brain model verify
+  html: bool    # Button / Form
+  avs:  bool    # Approval Card
+  chat: bool    # Action Card
+  cri:  bool    # Binary Payload
+---
+
+# [Markdown Context Section â€” Human/Alliag readable]
+## What this action does
+## Input guide
+## Expected output
+## Authority notes
+```
+
+---
+
+## R4. CAT LIFECYCLE
+
+```
+.cat.ail (source of truth)
+     |
+     v
+AilParser::parse()
+     |
+     v
+CatManifest { header, cat_data, presentation, input, output, authority, execution, renderer }
+     |
+     v
+CatRenderer::render(surface)
+     |
+     +---> CLI:  "hace brain model verify qwen.gguf"
+     +---> HTML: <Button> + <Form>
+     +---> AVS:  ApprovalCard { title, inputs, action }
+     +---> Chat: ActionCard { intent, confirm }
+     +---> CRI:  binary payload (transport)
+     +---> Rust: CatManifest struct -> BrainKernel dispatch
+     +---> WASM: Action object -> executor
+     +---> API:  JSON Schema
+```
+
+---
+
+## R5. CAT NAMESPACE REGISTRY (initial)
+
+```yaml
+namespaces:
+  brain:
+    commands:
+      - brain.model.list
+      - brain.model.inspect
+      - brain.model.verify
+      - brain.run
+      - brain.chat
+      - brain.lora.attach
+      - brain.lora.verify
+      - brain.replay.run
+      - brain.replay.certify
+
+  soul:
+    commands:
+      - soul.profile.load
+      - soul.profile.switch
+      - soul.memory.recall
+      - soul.memory.snapshot
+
+  skb:
+    commands:
+      - skb.skill.resolve
+      - skb.knowledge.query
+      - skb.memory.load
+      - skb.registry.list
+
+  coge:
+    commands:
+      - coge.intent.classify
+      - coge.cat.parse
+      - coge.capacity.estimate
+      - coge.route
+
+  rc:
+    commands:
+      - rc.bind
+      - rc.verify
+      - rc.inspect
+```
+
+---
+
+## R6. CAT AS TRAINING PRIMITIVE (LRO Knowledge Layer)
+
+```yaml
+insight: >
+  CAT is already structured data perfectly shaped for SFT/LoRA training.
+  Each CAT naturally generates: Instruction + Reasoning Chain + Result.
+
+cat_to_training_example:
+  input_cat: |
+    cat: { namespace: brain, command: model.verify }
+    input: { path: qwen2.5-0.5b.gguf }
+  generated_instruction: "Verify GGUF model at qwen2.5-0.5b.gguf"
+  generated_reasoning: |
+    1. Parse GGUF header (magic, version)
+    2. Verify tensor offsets
+    3. Compute FAH hash
+    4. Check ZES seal
+    5. Return verdict
+  generated_output: "CERTIFIED / REJECTED with reason"
+
+lro_domain_for_cat_knowledge:
+  cosda-cat.lro:   # CAT/AIL/SIO ontology + reasoning patterns
+    trains_model_to: understand CAT structure, parse intent, generate valid CATs
+  cosda-cona.lro:  # execution graph patterns
+    trains_model_to: reason through CAEM/IPO/PEG flow
+  cosda-nkc.lro:   # authority / ARA patterns
+    trains_model_to: enforce authority correctly
+
+lro_vs_skb_boundary:
+  lro_trains: ontology, reasoning_pattern, terminology, execution_graph = STABLE
+  skb_holds:  registry, runtime_state, actor_data, policy_snapshot = LIVE
+  rule: "LoRA = skills (HOW). SKB = facts (WHAT IS TRUE NOW). Never mix."
+```
+
+---
+
+## R7. COGE THEORY â€” Edge Brain Architecture
+
+```yaml
+coge_role: protocol_adapter + edge_router
+model_size: 0.5B-1B (local TEE device)
+
+responsibilities:
+  - NIO -> SIO_v1 translation (language normalize)
+  - CAT parsing (namespace.command extraction)
+  - Intent classification (complexity_score for brain tier routing)
+  - SKB context hydration trigger
+  - Capacity estimation (route to tier_1B / tier_7B / tier_32B)
+  - Output rendering (SIO -> CLI/AVS/Chat/HTML)
+
+must_NOT:
+  - deep reasoning
+  - large inference
+  - hold persistent memory
+  - own policy decisions
+
+analogy: "Compiler Frontend â€” parse + classify + route. NOT execute."
+
+coge_internal_flow:
+  1. receive NIO (raw voice/text from HI)
+  2. AilParser or NioParser -> SIO_v1
+  3. CatDispatcher::resolve(namespace.command) -> CatManifest
+  4. CapacityEstimator::score(sio_v1) -> complexity_score + brain_tier
+  5. SkbHydrator::trigger(sio_v1) -> lro_hints + skb_refs -> SIO_v2
+  6. BrainRouter::dispatch(sio_v2, brain_tier) -> TeleportPlan
+  7. CatRenderer::render(result, surface) -> HI output
+```
+
+---
+
+## R8. MULTI SOUL PROFILE THEORY
+
+```yaml
+definition: >
+  Soul is NOT a monolithic entity. Soul is a registry of SKB Profiles,
+  each covering a specific authority domain. Hot-plug on workspace switch.
+
+soul_registry_model:
+  Aura Soul Registry
+    |- dev-soul.skb.ail     # compilation, folder structure, invariant tests
+    |- gov-soul.skb.ail     # Olympia charter, ASC council weights
+    |- runtime-soul.skb.ail # live node topology, engine count, APA balance
+    |- biz-soul.skb.ail     # owner identity, style, business charter
+    |- rc-soul.skb.ail      # Rule Contract registry, DIM bindings
+    |- nkc-soul.skb.ail     # NKC 1.5.0 conformance rules
+
+hot_plug_protocol:
+  trigger: Workspace context switch in Hace Studio
+  action:
+    unplug: soul_registry.deactivate(old_profile)
+    plug:   soul_registry.activate(new_profile)
+    latency: <5ms (binary SKB, pre-indexed)
+  brain_sees: injected context bundle (not raw profile files)
+
+soul_three_layer_model:
+  Soul:   Authority + Purpose + Values (WHY we act) -> Charter, ARA, NKC
+  Memory: Facts + State (WHAT is true now) -> SKB profiles, registry, runtime
+  Brain:  Reasoning + Skills (HOW to think) -> base.gguf + cosda.lro
+```
+
+---
+
+## R9. CAPACITY ORCHESTRATION THEORY
+
+```yaml
+definition: >
+  Capacity Orch is a Rust no_std gate that measures task complexity
+  and APA budget to select the optimal brain tier â€” without human decision.
+
+routing_inputs:
+  - graph_nodes: u32        # CAEM execution graph depth
+  - graph_depth: u32
+  - authority_level: AraLevel
+  - estimated_token_cost: u32
+  - apa_budget: f32         # current actor APA balance
+
+routing_tiers:
+  tier_nano:  { model: Qwen2.5-0.5B, trigger: complexity < 0.3, cost: 1x }
+  tier_micro: { model: Qwen3-1.5B,   trigger: complexity 0.3-0.5, cost: 3x }
+  tier_mini:  { model: Qwen3-3B,     trigger: complexity 0.5-0.7, cost: 6x }
+  tier_macro: { model: Qwen3-7B,     trigger: complexity > 0.7, cost: 12x }
+  tier_mega:  { model: Qwen3-32B,    trigger: authority=sovereign, cost: 50x }
+
+empirical_distribution:
+  complexity_low:    90%  -> tier_nano  (parse, render, format, simple CAT)
+  complexity_medium:  9%  -> tier_macro (engineering, build, design)
+  complexity_high:    1%  -> tier_mega  (governance, legal, sovereign)
+
+cost_efficiency: "90% of requests at 1x cost vs naive 12B-always = ~10x savings"
+
+apa_enforcement:
+  insufficient_apa -> downgrade tier or reject with APA_INSUFFICIENT error
+  governor: Capacity Orch (not Brain, not Coge)
+```
+
+---
+
+## R10. ERA-5 CANONICAL RULES
+
+```yaml
+rule_11: "Everything Is SIO â€” all inter-tier data is SIO-wrapped"
+rule_12: "CAT Is Executable SIO â€” CAT describes one action, source = .cat.ail"
+rule_13: "SKB Owns Knowledge â€” live facts never enter weights"
+rule_14: "Brain Owns Reasoning â€” stateless inference only, no memory"
+rule_15: "Coge Owns Routing â€” parse + classify + hydrate + dispatch"
+rule_16: "CLIE Owns Command Hydration â€” CAT registry -> CLI surface"
+rule_17: "Capacity Before Escalation â€” always route to minimum viable tier"
+rule_18: "Soul Is Authority â€” values/charter/ARA define WHY, not HOW or WHAT"
+rule_19: "LoRA encodes Skills; SKB encodes Facts â€” never cross"
+rule_20: "CAT = Training Primitive â€” every CAT auto-generates SFT instruction pairs"
+```
+
+---
+```yaml
+footer:
+  next_revision: after Coge + SKB runtime wiring complete
+  target: T:/hace/engine/hace/fem/cat/canon/crd-cat-research.ail
+```

@@ -1,0 +1,33 @@
+---
+id: CAT://brain.prompt.v1
+intent: EXECUTE_ACTION
+status: ACTIVE
+locale: vi-85
+cat:
+  namespace: brain
+  command: prompt
+presentation:
+  title: Brain Prompt
+  description: Execute prompt through Brain model
+input:
+  prompt:
+    type: string
+    required: true
+output:
+  result:
+    type: string
+authority:
+  level: public
+execution:
+  cli: "hace brain prompt"
+  transport:
+    serialize: true
+    compress: false
+    encrypt: false
+    split: false
+renderer:
+  cli: true
+  html: true
+  avs: true
+  chat: true
+---

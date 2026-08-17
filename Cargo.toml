@@ -1,0 +1,13 @@
+[package]
+name = "hace-fem-cat"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "CAT v1.0.0 - Contract Action Template (AIL format)"
+
+# No external deps - pure Rust parsing AIL (Markdown + YAML)
+
+[features]
+default = ["std"]
+std = []
+alloc = []

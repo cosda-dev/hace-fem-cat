@@ -1,0 +1,388 @@
+---
+# CSA CAT BLUEPRINT
+# Canon Architecture â€” Contract Action Template + Coge + Era-5 Stack
+
+```yaml
+artifact_id: csa-cat-blueprint-v1
+artifact_type: CSA_BLUEPRINT
+role_origin: CSA
+scope: fem/cat + brain/coge + soul/multi-profile + capacity_orch
+version: "1.0.0"
+datetime: "2026-06-05"
+locale: en-core / vi-85
+format: AIL
+status: ACTIVE
+```
+
+---
+
+## B0. AXIOMS (Era-5 additions)
+
+```yaml
+A7: "CAT is the single unit of action description. No naked CLI strings at boundaries."
+A8: "SIO is the only transport. NIO enters at Coge boundary only."
+A9: "SKB holds live truth. Weights hold reasoning patterns. Never cross."
+A10: "Capacity Orch gates every Brain call. No direct Brain access from HI."
+A11: "Soul = multi-profile SKB registry. Hot-plug on workspace switch."
+A12: "CAT namespace.command = routing key. No magic strings in dispatch tables."
+```
+
+---
+
+## B1. ERA-5 SYSTEM TOPOLOGY
+
+```
+HI (Alliah) -- NIO (raw voice/text) -->
+  COGE (Edge Brain, 0.5-1B, TEE local)
+    +-- AilParser / NioParser -> SIO_v1
+    +-- CatRegistry::resolve(namespace.command) -> CatManifest
+    +-- CapacityEstimator::score(sio_v1) -> brain_tier
+    +-- SkbHydrator::trigger(sio_v1) -> SIO_v2
+    +-- BrainRouter::dispatch(sio_v2, tier) -> TeleportPlan
+    +-- CatRenderer::render(result, surface) -> HI
+          |SIO_v2
+  SOUL REGISTRY (Multi-profile SKB)
+    +-- dev-soul.skb | gov-soul.skb | runtime-soul.skb | biz-soul.skb
+    +-- hot-plug on workspace switch (<5ms)
+          |SKB bundle injected
+  CAPACITY ORCH (Rust no_std gate)
+    +-- complexity_score + apa_budget -> brain_tier selection
+          |tier + SIO_v2
+  ZEUS BRAIN (tier_nano | tier_micro | tier_macro | tier_mega)
+    +-- base.gguf (FIXED weights)
+    +-- cosda.lro overlays (reasoning skills)
+    +-- output: TeleportPlan
+          |TeleportPlan
+  AURA ORCH (post-zeus decomposition)
+    +-- SubDecree[] -> skill_{architect,legal,coder,analyst}
+          |ArtifactBundle
+  NKC TRIAL (conformance gate)
+          |result -> Coge render -> HI
+
+STORAGE:
+  fem/cat   -- .cat.ail registry (action contracts)
+  fem/skb   -- SKB profiles (live knowledge)
+  fem/sio   -- SIO schema + serialization
+  fem/kvm   -- KV cache (frozen during LoRA pivot)
+  fem/zes   -- ZES trust seal
+  io/rac    -- RAC transport (SIO over A2A/RPC/WS)
+```
+
+---
+
+## B2. FEM/CAT MODULE AUDIT (2026-06-05)
+
+```yaml
+path: engine/hace/fem/cat/src/
+files:
+  lib.rs:      {size_kb: 1.96, status: STRUCTURAL}
+  parser.rs:   {size_kb: 2.40, status: PARTIAL}
+  manifest.rs: {size_kb: 1.33, status: STUB}
+  example.cat.ail: {size_kb: 0.50, status: VALID_SCHEMA}
+
+structs_found:
+  Cat:            {header:CatHeader, cat_data:CatData}
+  CatHeader:      {id, intent:CatIntent, status:CatStatus, locale}
+  CatData:        {namespace, command, presentation, input, output, authority, execution, renderer}
+  InputSpec:      {model_path:Option<FieldSpec>, prompt:Option<FieldSpec>}
+  AuthorityLevel: [Public, Trusted, Enforce]
+  RendererHints:  {cli, html, avs, chat, cri: bool}
+  ExecutionSpec:  {cli:String, transport:TransportSpec}
+
+GAPS:
+  G1: InputSpec hardcoded to {model_path, prompt} â€” NOT generic field map
+      fix: InputSpec = HashMap<String, FieldSpec> (dynamic per CAT)
+  G2: AilParser.parse() returns default_cat_data() â€” YAML contract NOT parsed
+      fix: implement full YAML section parser for cat/input/output/authority/execution/renderer
+  G3: No CatRegistry (namespace.command -> CatManifest lookup)
+      fix: create fem/cat/src/registry.rs with scan_dir() + index
+  G4: No CatRenderer (CatManifest -> CLI/HTML/AVS/Chat/CRI surface)
+      fix: create fem/cat/src/renderer.rs with render(manifest, Surface) -> String
+  G5: No CAT validation (schema conformance check)
+      fix: create fem/cat/src/validator.rs
+  G6: No .cat.ail examples for non-brain namespaces (soul/skb/coge/rc)
+      fix: add examples/ dir with sample .cat.ail per namespace
+  G7: Cargo.toml has no features for std/no_std gate visibility
+      current: #![cfg_attr(not(feature="std"), no_std)] but alloc not declared
+      fix: add alloc extern crate declaration
+```
+
+---
+
+## B3. BRAIN/COGE AUDIT (2026-06-05)
+
+```yaml
+path: engine/hace/brain/coge/
+files:
+  mod.rs:           {size_kb: 1.74, status: PARTIAL}
+  cat_dispatcher.rs: {size_kb: 0.59, status: STUB}
+  run.rs:           {size_kb: 0.33, status: STUB}
+  infer.rs:         {size_kb: 0.40, status: STUB}
+  lora.rs:          {size_kb: 0.54, status: FROZEN (era-5 pivot)}
+
+structs_found:
+  CogeBridge:
+    execute(intent:&str, payload:&str) -> Result<Vec<u32>>
+    routing: match on "brain.prompt" | "brain.model.verify" | "brain.replay.run"
+    handle_prompt: calls CatDispatcher::parse_and_execute (STUB)
+    handle_model_verify: println! only
+    handle_replay: println! only
+
+  CatDispatcher:
+    dispatch(cat_path:&str) -> Result<String>  # STUB: ignores input
+    parse_and_execute(text:&str) -> Result<()>  # STUB: ignores input
+
+GAPS:
+  G1: CogeBridge.execute() uses raw string match â€” not CatRegistry lookup
+      fix: route via CatRegistry::resolve(intent) -> CatManifest -> executor
+  G2: CatDispatcher.dispatch() ignores cat_path â€” does NOT load AIL file
+      fix: load .cat.ail from path, parse via AilParser, route to executor
+  G3: CatDispatcher.parse_and_execute() STUB â€” no fem/cat crate call
+      fix: use fem-cat AilParser::parse(text) -> Cat -> dispatch
+  G4: No CapacityEstimator in Coge
+      fix: coge/src/capacity.rs â€” score(sio) -> (complexity:f32, tier:BrainTier)
+  G5: No SkbHydrator in Coge
+      fix: coge/src/hydrator.rs â€” trigger(sio_v1) -> SIO_v2 with skb_refs+lro_hints
+  G6: CogeBridge.attach_lora() present â€” FREEZE per era-5 directive
+      status: keep struct, mark #[deprecated(note="era-5: use SKB profiles")]
+  G7: No SIO_v1 output â€” Coge returns Vec<u32> tokens instead of SIO
+      fix: return SioV1 wrapping intent+context, not raw token vec
+  G8: No CatRenderer call â€” output is raw Vec<u32>
+      fix: after TeleportPlan received, render via CatRenderer(surface)
+  G9: No Cargo.toml for brain/coge â€” it is a module, not a crate
+      observe: exists as mod files only, no standalone Cargo.toml â€” OK if in brain workspace
+```
+
+---
+
+## B4. ERA-5 MODULE REGISTRY (target state)
+
+```yaml
+hace-fem-cat:
+  path: engine/hace/fem/cat
+  role: CAT schema + parser + registry + renderer + validator
+  exports:
+    - Cat, CatHeader, CatData, CatManifest
+    - AilParser::parse(text) -> Cat
+    - CatRegistry::resolve(ns, cmd) -> Option<CatManifest>
+    - CatRenderer::render(manifest, Surface) -> RenderedAction
+    - CatValidator::validate(cat) -> ValidationResult
+  target_files:
+    - src/lib.rs       (structs â€” PARTIAL, needs InputSpec fix)
+    - src/parser.rs    (AIL parse â€” PARTIAL, needs full YAML parse)
+    - src/manifest.rs  (default â€” needs removal, replace with registry)
+    - src/registry.rs  (MISSING â€” create)
+    - src/renderer.rs  (MISSING â€” create)
+    - src/validator.rs (MISSING â€” create)
+  status: PARTIAL (38% complete)
+
+hace-brain-coge:
+  path: engine/hace/brain/coge
+  role: Edge Brain â€” NIO parse, CAT route, capacity gate, SKB hydrate, render
+  exports:
+    - CogeBridge::execute(sio_v1) -> SioResult
+    - CatDispatcher::dispatch(cat_path) -> ExecutionResult
+    - CapacityEstimator::score(sio) -> (f32, BrainTier)
+    - SkbHydrator::hydrate(sio_v1) -> SioV2
+    - CatRenderer::render(plan, surface) -> RenderedOutput
+  target_files:
+    - src/mod.rs          (CogeBridge â€” PARTIAL, string routing)
+    - src/cat_dispatcher.rs (STUB â€” needs real CAT load+parse)
+    - src/capacity.rs      (MISSING â€” create)
+    - src/hydrator.rs      (MISSING â€” create)
+    - src/renderer.rs      (MISSING â€” create)
+    - src/registry.rs      (MISSING â€” create CatRegistry bridge)
+    - lora.rs              (FREEZE â€” deprecated era-5)
+  status: SKELETON (20% complete)
+
+soul-registry:
+  path: engine/hace/soul/registry (create)
+  role: Multi-profile SKB registry, hot-plug controller
+  exports:
+    - SoulRegistry::activate(profile_id) -> SkbBundle
+    - SoulRegistry::deactivate(profile_id)
+    - SoulRegistry::list() -> Vec<SoulProfile>
+  profiles:
+    - dev-soul.skb.ail
+    - gov-soul.skb.ail
+    - runtime-soul.skb.ail
+    - biz-soul.skb.ail
+  status: NOT_STARTED
+
+capacity-orch:
+  path: engine/hace/brain/capacity (create)
+  role: Rust no_std â€” complexity score + APA check + brain tier selection
+  exports:
+    - CapacityOrch::route(sio, apa_balance) -> BrainTier
+    - CapacityOrch::estimate_cost(sio) -> ApaCost
+  no_std: true
+  status: NOT_STARTED
+```
+
+---
+
+## B5. CRITICAL PATH (Era-5)
+
+```yaml
+CP1_CAT_PARSER_COMPLETE:
+  target: fem/cat/src/parser.rs
+  current: returns default_cat_data() ignoring YAML section
+  action: |
+    impl AilParser {
+      fn parse_contract(yaml: &str) -> Result<CatData> {
+        // parse: cat.namespace, cat.command
+        // parse: input.{field}: {type, required, default}
+        // parse: output.{field}: {type}
+        // parse: authority.level -> AuthorityLevel enum
+        // parse: execution.cli, transport.*
+        // parse: renderer.{cli,html,avs,chat,cri}
+      }
+    }
+  unblocks: CatRegistry + CatDispatcher real routing
+
+CP2_CAT_REGISTRY:
+  target: fem/cat/src/registry.rs (create)
+  action: |
+    pub struct CatRegistry {
+      index: HashMap<(String,String), CatManifest>  // (namespace,command) -> manifest
+    }
+    impl CatRegistry {
+      pub fn scan_dir(path: &Path) -> Self  // walk *.cat.ail files, parse, index
+      pub fn resolve(ns: &str, cmd: &str) -> Option<&CatManifest>
+      pub fn register(cat: Cat)
+    }
+  unblocks: CogeBridge proper routing
+
+CP3_COGE_DISPATCHER_REAL:
+  target: brain/coge/src/cat_dispatcher.rs
+  current: STUB â€” ignores input, returns Ok(())
+  action: |
+    impl CatDispatcher {
+      pub fn dispatch(cat_path: &str) -> Result<ExecutionResult> {
+        let text = fs::read_to_string(cat_path)?;
+        let cat = AilParser::parse(&text)?;
+        let executor = ExecutorRegistry::get(&cat.cat_data.namespace, &cat.cat_data.command)?;
+        executor.execute(cat)
+      }
+      pub fn dispatch_sio(sio: &SioV1) -> Result<SioResult> {
+        let (ns, cmd) = (sio.intent.namespace(), sio.intent.command());
+        let manifest = CAT_REGISTRY.resolve(ns, cmd).ok_or(CatError::NotFound)?;
+        ExecutorBridge::execute(manifest, sio)
+      }
+    }
+  unblocks: Coge real edge execution
+
+CP4_CAPACITY_ORCH:
+  target: brain/capacity/src/lib.rs (create)
+  action: |
+    pub fn route(graph_nodes: u32, authority: AraLevel, apa: f32) -> BrainTier {
+      let score = complexity_score(graph_nodes, authority);
+      if apa < tier_cost(BrainTier::Macro) { return BrainTier::Nano; }
+      match score {
+        s if s < 0.3 => BrainTier::Nano,
+        s if s < 0.5 => BrainTier::Micro,
+        s if s < 0.7 => BrainTier::Mini,
+        _ => BrainTier::Macro,
+      }
+    }
+  unblocks: dynamic brain tier selection
+
+CP5_SOUL_REGISTRY:
+  target: soul/registry/src/lib.rs (create)
+  action: |
+    pub struct SoulRegistry { profiles: HashMap<String, SkbProfile> }
+    impl SoulRegistry {
+      pub fn activate(&mut self, profile_id: &str) -> Result<SkbBundle>
+      pub fn deactivate(&mut self, profile_id: &str)
+      pub fn bundle(&self) -> SkbBundle  // merged active profiles
+    }
+  unblocks: Multi-soul hot-plug context injection
+```
+
+---
+
+## B6. CAT RENDERER SPEC
+
+```yaml
+surfaces:
+  CLI:
+    output: "hace {namespace} {command} {required_args}"
+    example: "hace brain model verify qwen2.5-0.5b.gguf"
+
+  HTML:
+    output: |
+      <form action="/{namespace}/{command}">
+        <label>{field.description}</label>
+        <input name="{field}" type="{field.type}" {required?}>
+        <button type="submit">{presentation.title}</button>
+      </form>
+
+  AVS:
+    output: |
+      ApprovalCard {
+        title: presentation.title,
+        description: presentation.description,
+        inputs: input fields,
+        authority: authority.level,
+        action: execution.cli
+      }
+
+  Chat:
+    output: |
+      ActionCard {
+        intent: cat.header.intent,
+        summary: presentation.description,
+        confirm_button: "Execute",
+        cancel_button: "Cancel"
+      }
+
+  CRI:
+    output: binary serialized CatPayload {id, namespace, command, params: [u8]}
+
+  API:
+    output: JSON Schema from input/output specs
+```
+
+---
+
+## B7. IMPLEMENTATION PRIORITY
+
+```yaml
+step_1:  # 1h
+  fem/cat/src/parser.rs  â€” full YAML contract section parse
+  unblocks: everything downstream
+
+step_2:  # 1h
+  fem/cat/src/registry.rs â€” CatRegistry scan_dir + resolve
+  fem/cat/src/lib.rs     â€” fix InputSpec to generic HashMap<String,FieldSpec>
+
+step_3:  # 2h
+  brain/coge/src/cat_dispatcher.rs â€” real AilParser call + ExecutorBridge
+  brain/coge/src/mod.rs  â€” route via CatRegistry not raw string match
+
+step_4:  # 2h
+  fem/cat/src/renderer.rs â€” CatRenderer::render(manifest, Surface) per surface
+  brain/coge/src/renderer.rs â€” Coge render bridge
+
+step_5:  # 3h
+  brain/capacity/src/lib.rs â€” CapacityOrch (no_std, complexity score + APA gate)
+  brain/coge/src/capacity.rs â€” wire CapacityEstimator into CogeBridge
+
+step_6:  # 3h
+  soul/registry/src/lib.rs â€” SoulRegistry hot-plug
+  soul/profile/*.skb.ail  â€” initial SKB profile files (dev, gov, runtime, biz)
+
+step_7:  # 2h
+  brain/coge/src/hydrator.rs â€” SkbHydrator::hydrate(sio_v1) -> SIO_v2
+
+total_estimate: 14h focused implementation
+cat_runtime_ready_after: step_3
+```
+
+---
+```yaml
+footer:
+  depends_on: crd-cat-research-v1.ail
+  next_revision: after CP1+CP2+CP3 complete
+  target: T:/hace/engine/hace/fem/cat/canon/csa-cat-blueprint.ail
+```
